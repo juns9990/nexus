@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vela 2.0 홈 — v2-home v1.1</title>
+<title>Vela 2.0 홈 — v2-home v1.2</title>
 <style>
   /* 승인 미리보기 v0.2.1 디자인을 그대로 승격(색·간격·위계 무변경). 추가분: SHADOW 배지·기간 손익 줄·운용 상세.
      v1.1 — 같은 파일이 PC(로컬 API)와 폰(배포 저장소 nexus/v2/, Firestore vela2/home 미러) 두 곳에서 그대로 돈다. */
@@ -43,6 +43,9 @@
   .total{font-size:clamp(34px,7vw,52px);font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:6px 0 0;font-variant-numeric:tabular-nums}
   .virt{display:inline-block;margin-left:10px;vertical-align:middle;padding:3px 9px;border-radius:999px;font-size:12px;
         font-weight:600;letter-spacing:0;text-transform:none;color:#f5c97a;background:#2b2010;border:1px solid #5a4220}
+  .virt.staging{color:#f5c97a;background:#2b2010;border-color:#5a4220}
+  .virt.paper{color:#a9cdfa;background:#122238;border-color:#24466e}
+  .virt.live{color:#ffb4b4;background:#2a1216;border-color:#6a2a30}
   .total-sub{margin-top:8px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
   .total-sub .delta{font-weight:600}
   .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--muted)}
@@ -174,7 +177,7 @@
   <div class="head">
     <div>
       <div class="total-label">총자산 · Account NAV</div>
-      <div><span class="total" id="total" style="display:inline-block">—</span><span class="virt" id="virt" hidden>가상 장부(섀도)</span></div>
+      <div><span class="total" id="total" style="display:inline-block">—</span><span class="virt" id="virt" hidden></span></div>
       <div class="total-sub" id="today">—</div>
     </div>
     <button class="btn-manual" type="button" disabled>수동 주문<small>3-B 예정 · 비활성</small></button>
@@ -280,7 +283,7 @@
       마지막 리밸런싱 · <span id="fRebal">—</span><br>
       다음 판단 · <span id="fNext">—</span>
     </div>
-    <div class="ver" id="ver">v2-home v1.1</div>
+    <div class="ver" id="ver">v2-home v1.2</div>
   </div>
 
   <div class="err" id="err"></div>
@@ -290,13 +293,13 @@
 "use strict";
 /* 화면의 모든 값은 /v2/api/home(v2 원장 × 표시가, 서버 계산)에서 온다. 클라이언트는 표시·기간 자르기만 한다.
    ok=false 블록은 이유를 그대로 보여 준다(fail-closed) — 추정·보간 금지. */
-const VERSION = "v2-home v1.1";
+const VERSION = "v2-home v1.2";
 const API = "/v2/api/home";
 const POLL_MS = 60000;
 /* 데이터 출처 — 로컬 v2 서비스(127.0.0.1:8452)면 API, 그 밖(배포 저장소)이면 Firestore 미러. ?src=api|mirror 로 강제. */
 const SRC = (new URLSearchParams(location.search).get("src")) ||
             ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.port === "8452" ? "api" : "mirror");
-const MIRROR_GRACE_MS = 30 * 60000;     // 다음 판단 시각 + 30분이 지나도 갱신이 없으면 stale(fail-closed)
+const MIRROR_GRACE_MS = 30 * 60000;     // 기대 갱신(다음 판단·마감+12분 중 가까운 것) + 30분이 지나도 갱신이 없으면 stale(fail-closed)
 const ALL = " — 전체 기간 값(운용 시작 이후). 기간 버튼은 차트만 바꾼다.";
 const TIPS = {
   twr: "시간가중수익률. 입출금(적립·이체) 시점의 영향을 제거해 전략 운용 성과만 본다. 운용 시작부터 마지막 마감 표시가까지다." + ALL,
@@ -342,13 +345,19 @@ async function readMirror(){
   return snap.data();
 }
 
-/* stale 판정 — 기준 = 미러 푸시 시각. 스냅샷이 예고한 다음 판단 + 30분이 지났는데 새 스냅샷이 없으면 stale. */
+/* stale 판정 — 기준 = 미러 푸시 시각. 기대 갱신 = 스냅샷이 예고한 "다음 판단" 과 "다음 마감 +12분" 중 가까운 것.
+   그 시각 + 30분이 지났는데 새 스냅샷이 없으면 stale(마감 푸시 누락도 잡는다). 예고 시각이 없으면 fail-closed. */
 function mirrorStale(d, nowMs){
   const m = d.mirror || {}, pushed = Date.parse(m.pushed_at_utc || "");
   if(!isFinite(pushed)) return "미러 기준시각 없음";
-  const nx = d.schedule && d.schedule.next ? Date.parse(d.schedule.next.at_utc) : NaN;
+  const sc = d.schedule || {};
+  const nx = sc.next ? Date.parse(sc.next.at_utc) : NaN;
   if(!isFinite(nx)) return "스냅샷에 다음 판단 시각 없음";
-  if(nowMs > nx + MIRROR_GRACE_MS) return "다음 판단(" + etLabel(d.schedule.next.at_et) + " ET) 이후 갱신 없음";
+  const nc = sc.next_close_mirror ? Date.parse(sc.next_close_mirror.at_utc) : NaN;
+  if(!isFinite(nc)) return "스냅샷에 다음 마감 푸시 시각 없음";
+  if(nc < nx){
+    if(nowMs > nc + MIRROR_GRACE_MS) return "마감 +12분(" + etLabel(sc.next_close_mirror.at_et) + " ET) 푸시 이후 갱신 없음";
+  }else if(nowMs > nx + MIRROR_GRACE_MS) return "다음 판단(" + etLabel(sc.next.at_et) + " ET) 이후 갱신 없음";
   return null;
 }
 
@@ -404,9 +413,18 @@ function renderBanner(d){
   b.innerHTML = badge + "Vela 2.0 · " + esc(a.basis || "v2 원장") + " · 계산 " + esc(etLabel(d.generated_at)) + " UTC" + mir + kc;
 }
 
+/* 환경 배지(R-12) — 현재 실행 모드로 자동 선택. 서버 env_label 우선, 없으면 모드로 대응(옛 스냅샷). 모르는 모드는 숨김. */
+const ENV_BADGE = { shadow: ["시험 장부 · STAGING","staging"], paper: ["모의계좌 · PAPER","paper"], live: ["실거래 · LIVE","live"] };
+function renderEnv(m){
+  const e = $("virt"), fb = ENV_BADGE[m.mode] || null;
+  const label = m.env_label || (fb && fb[0]), tone = m.env_tone || (fb && fb[1]);
+  if(!label || !tone){ e.hidden = true; e.textContent = ""; e.className = "virt"; return; }
+  e.textContent = label; e.className = "virt " + tone; e.hidden = false;
+}
+
 function renderHeader(d){
   const a = d.account || {};
-  $("virt").hidden = !((d.mode || {}).shadow);
+  renderEnv(d.mode || {});
   if(!a.ok){ $("total").textContent = "—"; $("today").innerHTML = '<span class="flat">' + esc(a.reason || "미확보") + "</span>"; return; }
   setMoney($("total"), a.account_nav);
   const dc = ((d.period_pnl || {}).cards || {}).d;

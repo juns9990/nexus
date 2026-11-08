@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vela 2.0 홈 — v2-home v1.2.1</title>
+<title>Vela 2.0 홈 — v2-home v1.3</title>
 <style>
   /* 승인 미리보기 v0.2.1 디자인을 그대로 승격(색·간격·위계 무변경). 추가분: SHADOW 배지·기간 손익 줄·운용 상세.
      v1.1 — 같은 파일이 PC(로컬 API)와 폰(배포 저장소 nexus/v2/, Firestore vela2/home 미러) 두 곳에서 그대로 돈다. */
@@ -191,7 +191,7 @@
         <div class="chart-title">전체 자산 추이 · 마감 기준</div>
         <label class="bench-toggle disabled" id="benchWrap">
           <input type="checkbox" id="benchToggle" disabled>
-          <span id="benchLabel">SPLG 벤치</span>
+          <span id="benchLabel">SPYM 벤치</span>
         </label>
       </div>
       <div class="chart-box">
@@ -227,7 +227,7 @@
         <div class="meter"><i id="kBudgetBar" style="width:0"></i></div>
       </div>
       <div class="card kpi">
-        <div class="kpi-top">SPLG 비교 <button class="info" type="button" data-tip="splg" aria-expanded="false" aria-label="SPLG 비교 설명">i</button></div>
+        <div class="kpi-top">SPYM 비교 <button class="info" type="button" data-tip="splg" aria-expanded="false" aria-label="SPYM 비교 설명">i</button></div>
         <div class="kpi-val na" id="kBench">—</div>
         <div class="kpi-note" id="kBenchNote">—</div>
       </div>
@@ -283,7 +283,7 @@
       마지막 리밸런싱 · <span id="fRebal">—</span><br>
       다음 판단 · <span id="fNext">—</span>
     </div>
-    <div class="ver" id="ver">v2-home v1.2.1</div>
+    <div class="ver" id="ver">v2-home v1.3</div>
   </div>
 
   <div class="err" id="err"></div>
@@ -293,7 +293,7 @@
 "use strict";
 /* 화면의 모든 값은 /v2/api/home(v2 원장 × 표시가, 서버 계산)에서 온다. 클라이언트는 표시·기간 자르기만 한다.
    ok=false 블록은 이유를 그대로 보여 준다(fail-closed) — 추정·보간 금지. */
-const VERSION = "v2-home v1.2.1";
+const VERSION = "v2-home v1.3";
 const API = "/v2/api/home";
 const POLL_MS = 60000;
 /* 데이터 출처 — 로컬 v2 서비스(127.0.0.1:8452)면 API, 그 밖(배포 저장소)이면 Firestore 미러. ?src=api|mirror 로 강제. */
@@ -305,7 +305,7 @@ const TIPS = {
   twr: "시간가중수익률. 입출금(적립·이체) 시점의 영향을 제거해 전략 운용 성과만 본다. 운용 시작부터 마지막 마감 표시가까지다." + ALL,
   mdd: "최대 낙폭. 전략 TWR 지수의 고점에서 저점까지 가장 크게 내려간 폭이다. 위험예산을 지켰는지 판정하는 기준이 된다." + ALL,
   budget: "선언한 낙폭 예산 −20% 대비 현재 낙폭이 얼마나 쓰였는지. 예산의 95%(−19%)에 닿으면 비상 브레이크가 한 번 발동한다." + ALL,
-  splg: "같은 기간 SPLG 를 그냥 들고 있었을 때와의 차이. 이 시스템의 목표는 초과수익이 아니라 규칙 준수이므로, 크게 다르지 않으면 정상이다." + ALL
+  splg: "같은 기간 SPYM(S&P 500 · 2025-10-31 이전 티커 SPLG, 같은 펀드)을 그냥 들고 있었을 때와의 차이. 이 시스템의 목표는 초과수익이 아니라 규칙 준수이므로, 크게 다르지 않으면 정상이다." + ALL
 };
 /* Firebase 웹 설정(공개 식별자 — 비밀 아님). 읽기는 익명 로그인 + getDoc(vela2/home) 한 문서뿐. */
 const FB = { apiKey: "AIzaSyDMl0_dChzpDbMA0VmLFCGwSvqxbwTE8lw", authDomain: "vela-nexus.firebaseapp.com",
@@ -468,8 +468,8 @@ function renderChart(){
   while(svg.firstChild) svg.removeChild(svg.firstChild);
   const benchN = rows.filter(r => r.b !== null).length;
   const bw = $("benchWrap"), bt = $("benchToggle");
-  if(benchN >= 2){ bw.classList.remove("disabled"); bt.disabled = false; $("benchLabel").textContent = (ch.bench||"SPLG") + " 벤치"; }
-  else{ bw.classList.add("disabled"); bt.disabled = true; bt.checked = false; $("benchLabel").textContent = (ch.bench||"SPLG") + " 벤치 · 표본 부족"; }
+  if(benchN >= 2){ bw.classList.remove("disabled"); bt.disabled = false; $("benchLabel").textContent = (ch.bench||"SPYM") + " 벤치"; }
+  else{ bw.classList.add("disabled"); bt.disabled = true; bt.checked = false; $("benchLabel").textContent = (ch.bench||"SPYM") + " 벤치 · 표본 부족"; }
   if(rows.length < 2){
     empty.hidden = false;
     empty.textContent = (ch.reason || "표본 부족") + (rows.length === 1 ? " · 현재 1점: " + rows[0].label + " " + usd(rows[0].v) : "");
@@ -568,7 +568,7 @@ function renderKPI(d){
   if(pts.length >= 2){
     const a = num(pts[pts.length-1].account_nav)/num(pts[0].account_nav) - 1, b = num(pts[pts.length-1].bench)/num(pts[0].bench) - 1;
     $("kBench").textContent = pct(a - b) + "p"; $("kBench").className = "kpi-val " + cls(a-b);
-    $("kBenchNote").textContent = "계좌 " + pct(a) + " vs " + ((d.chart||{}).bench||"SPLG") + " " + pct(b) + " · 흐름 미조정";
+    $("kBenchNote").textContent = "계좌 " + pct(a) + " vs " + ((d.chart||{}).bench||"SPYM") + " " + pct(b) + " · 흐름 미조정";
   }else{
     na($("kBench"), $("kBenchNote"), "마감 표시가 " + pts.length + "회 — 2회 이상 필요");
   }

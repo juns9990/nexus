@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vela 2.0 홈 — v2-home v1.4</title>
+<title>Vela 2.0 홈 — v2-home v1.5</title>
 <style>
   /* 승인 미리보기 v0.2.1 디자인을 그대로 승격(색·간격·위계 무변경). 추가분: SHADOW 배지·기간 손익 줄·운용 상세.
      v1.1 — 같은 파일이 PC(로컬 API)와 폰(배포 저장소 nexus/v2/, Firestore vela2/home 미러) 두 곳에서 그대로 돈다. */
@@ -271,6 +271,7 @@
       <div class="kv"><span>마지막 판단</span><b id="dLast">—</b></div>
       <div class="kv"><span>판단 시세</span><b id="dQuote">—</b></div>
       <div class="kv"><span>다음 판단</span><b id="dNext">—</b></div>
+      <div class="kv"><span>마감 평가가</span><b id="dEod">—</b></div>
       <div class="kv"><span>표시가</span><b id="dMarks">—</b></div>
     </div>
     <div class="card detail wide">
@@ -284,7 +285,7 @@
       마지막 리밸런싱 · <span id="fRebal">—</span><br>
       다음 판단 · <span id="fNext">—</span>
     </div>
-    <div class="ver" id="ver">v2-home v1.4</div>
+    <div class="ver" id="ver">v2-home v1.5</div>
   </div>
 
   <div class="err" id="err"></div>
@@ -294,16 +295,16 @@
 "use strict";
 /* 화면의 모든 값은 /v2/api/home(v2 원장 × 표시가, 서버 계산)에서 온다. 클라이언트는 표시·기간 자르기만 한다.
    ok=false 블록은 이유를 그대로 보여 준다(fail-closed) — 추정·보간 금지. */
-const VERSION = "v2-home v1.4";
+const VERSION = "v2-home v1.5";
 const API = "/v2/api/home";
 const POLL_MS = 60000;
 /* 데이터 출처 — 로컬 v2 서비스(127.0.0.1:8452)면 API, 그 밖(배포 저장소)이면 Firestore 미러. ?src=api|mirror 로 강제. */
 const SRC = (new URLSearchParams(location.search).get("src")) ||
             ((location.hostname === "127.0.0.1" || location.hostname === "localhost") && location.port === "8452" ? "api" : "mirror");
-const MIRROR_GRACE_MS = 30 * 60000;     // 기대 갱신(다음 판단·마감+12분 중 가까운 것) + 30분이 지나도 갱신이 없으면 stale(fail-closed)
+const MIRROR_GRACE_MS = 30 * 60000;     // 기대 갱신(다음 판단·마감+24분 중 가까운 것) + 30분이 지나도 갱신이 없으면 stale(fail-closed)
 const ALL = " — 전체 기간 값(운용 시작 이후). 기간 버튼은 차트만 바꾼다.";
 const TIPS = {
-  twr: "시간가중수익률. 입출금(적립·이체) 시점의 영향을 제거해 전략 운용 성과만 본다. 운용 시작부터 마지막 마감 표시가까지다." + ALL,
+  twr: "시간가중수익률. 입출금(적립·이체) 시점의 영향을 제거해 전략 운용 성과만 본다. 운용 시작부터 마지막 마감 평가가(지연 last, 공식 종가 아님)까지다." + ALL,
   mdd: "최대 낙폭. 전략 TWR 지수의 고점에서 저점까지 가장 크게 내려간 폭이다. 위험예산을 지켰는지 판정하는 기준이 된다." + ALL,
   budget: "선언한 낙폭 예산 −20% 대비 현재 낙폭이 얼마나 쓰였는지. 예산의 95%(−19%)에 닿으면 비상 브레이크가 한 번 발동한다." + ALL,
   splg: "같은 기간 SPYM(S&P 500 · 2025-10-31 이전 티커 SPLG, 같은 펀드)을 그냥 들고 있었을 때와의 차이. 이 시스템의 목표는 초과수익이 아니라 규칙 준수이므로, 크게 다르지 않으면 정상이다." + ALL
@@ -346,7 +347,7 @@ async function readMirror(){
   return snap.data();
 }
 
-/* stale 판정 — 기준 = 미러 푸시 시각. 기대 갱신 = 스냅샷이 예고한 "다음 판단" 과 "다음 마감 +12분" 중 가까운 것.
+/* stale 판정 — 기준 = 미러 푸시 시각. 기대 갱신 = 스냅샷이 예고한 "다음 판단" 과 "다음 마감 +24분" 중 가까운 것.
    그 시각 + 30분이 지났는데 새 스냅샷이 없으면 stale(마감 푸시 누락도 잡는다). 예고 시각이 없으면 fail-closed. */
 function mirrorStale(d, nowMs){
   const m = d.mirror || {}, pushed = Date.parse(m.pushed_at_utc || "");
@@ -357,7 +358,7 @@ function mirrorStale(d, nowMs){
   const nc = sc.next_close_mirror ? Date.parse(sc.next_close_mirror.at_utc) : NaN;
   if(!isFinite(nc)) return "스냅샷에 다음 마감 푸시 시각 없음";
   if(nc < nx){
-    if(nowMs > nc + MIRROR_GRACE_MS) return "마감 +12분(" + etLabel(sc.next_close_mirror.at_et) + " ET) 푸시 이후 갱신 없음";
+    if(nowMs > nc + MIRROR_GRACE_MS) return "마감 +24분(" + etLabel(sc.next_close_mirror.at_et) + " ET) 푸시 이후 갱신 없음";
   }else if(nowMs > nx + MIRROR_GRACE_MS) return "다음 판단(" + etLabel(sc.next.at_et) + " ET) 이후 갱신 없음";
   return null;
 }
@@ -429,7 +430,7 @@ function renderHeader(d){
   if(!a.ok){ $("total").textContent = "—"; $("today").innerHTML = '<span class="flat">' + esc(a.reason || "미확보") + "</span>"; return; }
   setMoney($("total"), a.account_nav);
   const dc = ((d.period_pnl || {}).cards || {}).d;
-  const src = a.marks ? (a.marks.source === "close" ? "마감 표시가 " : "판단 시점 가격 ") + etLabel(a.marks.as_of) + " UTC" : "표시가 없음 · 보유 없음(현금)";
+  const src = a.marks ? (a.marks.source === "eod_delayed" ? "마감 평가가(지연 last) " : "판단 시점 가격 ") + etLabel(a.marks.as_of) + " UTC" : "표시가 없음 · 보유 없음(현금)";
   if(dc && dc.ok){
     const n = num(dc.pnl);
     $("today").innerHTML = '<span class="delta ' + cls(n) + '">' + usdc(dc.pnl) + " · " + pct(num(dc.twr_pct)/100) +
@@ -571,7 +572,7 @@ function renderKPI(d){
     $("kBench").textContent = pct(a - b) + "p"; $("kBench").className = "kpi-val " + cls(a-b);
     $("kBenchNote").textContent = "계좌 " + pct(a) + " vs " + ((d.chart||{}).bench||"SPYM") + " " + pct(b) + " · 흐름 미조정";
   }else{
-    na($("kBench"), $("kBenchNote"), "마감 표시가 " + pts.length + "회 — 2회 이상 필요");
+    na($("kBench"), $("kBenchNote"), "마감 평가가 " + pts.length + "회 — 2회 이상 필요");
   }
 }
 
@@ -616,7 +617,11 @@ function renderDetails(d){
     (qq.tick_types.length ? " · 틱 " + qq.tick_types.join("·") : " · 틱 없음")) : (sc.ok && sc.last ? "진단 없음(R-16 이전 기록)" : "—");
   $("dQuote").title = qq && qq.errors.length ? "오류 코드 " + qq.errors.join(", ") : "";
   $("dNext").textContent = sc.next ? "ET " + etLabel(sc.next.at_et) : "판정 불가(달력 밖)";
-  $("dMarks").textContent = ac.marks ? (ac.marks.source === "close" ? "마감 " : "판단 시점 ") + etLabel(ac.marks.as_of) + " UTC" : "없음";
+  $("dMarks").textContent = ac.marks ? (ac.marks.source === "eod_delayed" ? "마감 평가가 " : "판단 시점 ") + etLabel(ac.marks.as_of) + " UTC" : "없음";
+  const em = sc.ok ? sc.last_eod_mark : null;
+  $("dEod").textContent = em ? ("ET " + em.session_date_et + (em.ok ? " · 지연 last " +
+    Object.keys(em.prices).sort().map(k => k + " " + em.prices[k]).join(" · ") : " · 결손(KPI INVALID)")) : "아직 없음";
+  $("dEod").title = em ? (em.ok ? em.label : (em.problems || []).join("; ")) : "";
   const it = d.intents || {};
   $("iCount").textContent = it.ok ? "· 누적 " + it.count + "건 · 발주 " + it.sent_total + "건" : "";
   $("intents").innerHTML = !it.ok ? '<tr><td class="muted">' + esc(it.reason) + "</td></tr>"

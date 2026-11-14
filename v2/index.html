@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vela 2.0 홈 — v2-home v1.3</title>
+<title>Vela 2.0 홈 — v2-home v1.4</title>
 <style>
   /* 승인 미리보기 v0.2.1 디자인을 그대로 승격(색·간격·위계 무변경). 추가분: SHADOW 배지·기간 손익 줄·운용 상세.
      v1.1 — 같은 파일이 PC(로컬 API)와 폰(배포 저장소 nexus/v2/, Firestore vela2/home 미러) 두 곳에서 그대로 돈다. */
@@ -269,6 +269,7 @@
       <div class="kv"><span>킬스위치</span><b id="dKill">—</b></div>
       <div class="kv"><span>비상 브레이크</span><b id="dBrake">—</b></div>
       <div class="kv"><span>마지막 판단</span><b id="dLast">—</b></div>
+      <div class="kv"><span>판단 시세</span><b id="dQuote">—</b></div>
       <div class="kv"><span>다음 판단</span><b id="dNext">—</b></div>
       <div class="kv"><span>표시가</span><b id="dMarks">—</b></div>
     </div>
@@ -283,7 +284,7 @@
       마지막 리밸런싱 · <span id="fRebal">—</span><br>
       다음 판단 · <span id="fNext">—</span>
     </div>
-    <div class="ver" id="ver">v2-home v1.3</div>
+    <div class="ver" id="ver">v2-home v1.4</div>
   </div>
 
   <div class="err" id="err"></div>
@@ -293,7 +294,7 @@
 "use strict";
 /* 화면의 모든 값은 /v2/api/home(v2 원장 × 표시가, 서버 계산)에서 온다. 클라이언트는 표시·기간 자르기만 한다.
    ok=false 블록은 이유를 그대로 보여 준다(fail-closed) — 추정·보간 금지. */
-const VERSION = "v2-home v1.3";
+const VERSION = "v2-home v1.4";
 const API = "/v2/api/home";
 const POLL_MS = 60000;
 /* 데이터 출처 — 로컬 v2 서비스(127.0.0.1:8452)면 API, 그 밖(배포 저장소)이면 Firestore 미러. ?src=api|mirror 로 강제. */
@@ -609,6 +610,11 @@ function renderDetails(d){
   $("dKill").title = k.reason || "";
   $("dBrake").textContent = br.ok ? (br.active ? "발동 중 · " + br.brake_event_id + " (" + br.fired_on + ")" : "대기 · 발동선 " + pct(br.trigger_dd, 0)) : (br.reason || "미확보");
   $("dLast").textContent = sc.ok && sc.last ? (sc.last.date + " · " + sc.last.outcome + " · 의도 " + sc.last.intents + "건") : (sc.ok ? "아직 없음" : sc.reason);
+  const qq = sc.ok && sc.last ? sc.last.quote : null;
+  $("dQuote").textContent = qq ? ((qq.method === "stream" ? "스트리밍" : (qq.method || "—")) + " · " + (qq.modes.join("/") || "모드 없음") +
+    " · 수신 " + qq.received + "/" + qq.total + (qq.max_first_valid_ms != null ? " · 첫 유효가 " + (qq.max_first_valid_ms / 1000).toFixed(1) + "초" : "") +
+    (qq.tick_types.length ? " · 틱 " + qq.tick_types.join("·") : " · 틱 없음")) : (sc.ok && sc.last ? "진단 없음(R-16 이전 기록)" : "—");
+  $("dQuote").title = qq && qq.errors.length ? "오류 코드 " + qq.errors.join(", ") : "";
   $("dNext").textContent = sc.next ? "ET " + etLabel(sc.next.at_et) : "판정 불가(달력 밖)";
   $("dMarks").textContent = ac.marks ? (ac.marks.source === "close" ? "마감 " : "판단 시점 ") + etLabel(ac.marks.as_of) + " UTC" : "없음";
   const it = d.intents || {};

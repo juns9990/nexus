@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vela 2.0 홈 — v2-home v2.0.1</title>
+<title>Vela 2.0 홈 — v2-home v2.0.2</title>
 <script>
 /* 테마 — 첫 진입은 기기 설정(prefers-color-scheme), 사용자가 고르면 localStorage. 저장소 실패해도 렌더는 정상. */
 (function(){
@@ -232,10 +232,103 @@
     body[data-view="home"] #vHome, body[data-view="detail"] #vHome,
     body[data-view="alloc"] #vAlloc, body[data-view="log"] #vLog, body[data-view="status"] #vStatus{display:block}
   }
+  /* R-20c — PC 유동 크기. 폰(<768px) 규칙은 그대로다(이 블록은 PC 에만 걸린다).
+     기준: 1280px 폭에서 이전 고정값(본문 14 · 간격 20 · 카드 패딩 24 · 좌우 40)과 같고, 폭에 비례해 커진다.
+     2200px 이상도 최대 폭 제한 없이 끝까지 채운다(간격·패딩·글자만 비례 확대, 상한은 가독성용). */
+  @media (min-width:768px){
+    :root{
+      --fs:clamp(13px, 0.35vw + 9.5px, 18px);
+      --gap:clamp(16px, 0.9vw + 8.5px, 36px);
+      --pad:clamp(20px, 1vw + 11px, 44px);
+      --padX:clamp(24px, 2vw + 14px, 72px);
+      --padY:clamp(20px, 2.2vh, 28px);
+      --navW:clamp(64px, 3vw + 34px, 112px);
+    }
+    body{font-size:var(--fs)}
+    .muted{font-size:calc(var(--fs) * .857)}
+    .banner{font-size:calc(var(--fs) * .929)}
+    .err{font-size:calc(var(--fs) * .929);margin-bottom:0}
+    .virt,.qwarn,.chart-gap{font-size:calc(var(--fs) * .857);padding:.33em .67em}
+    .nav{width:var(--navW);flex-basis:var(--navW);padding:calc(var(--gap) * 1) 0;gap:calc(var(--gap) * .4)}
+    .nav .logo{font-size:calc(var(--fs) * 1.286)}
+    .nav a{width:calc(var(--fs) * 3.143);height:calc(var(--fs) * 3.143);border-radius:calc(var(--fs) * .857)}
+    .nav a svg{width:calc(var(--fs) * 1.43);height:calc(var(--fs) * 1.43)}
+    .main{padding:var(--padY) var(--padX);gap:var(--gap)}
+    .phead h1{font-size:calc(var(--fs) * 1.571)}
+    .phead .badge-note{font-size:calc(var(--fs) * .857)}
+    .stamp{font-size:calc(var(--fs) * .929)}
+    .tbtn{height:calc(var(--fs) * 2.857);padding:0 calc(var(--fs) * 1);font-size:calc(var(--fs) * .929);border-radius:calc(var(--fs) * .714)}
+    .tbtn svg{width:calc(var(--fs) * 1.143);height:calc(var(--fs) * 1.143)}
+    .split{gap:var(--gap)}
+    .chart-card{padding:var(--pad);gap:calc(var(--gap) * .8)}
+    .chart-title{font-size:var(--fs)}
+    .bench-toggle,.periods button,.chart-foot{font-size:calc(var(--fs) * .857)}
+    .periods button{padding:.5em .83em}
+    .chart-empty{font-size:calc(var(--fs) * .929)}
+    .readout{font-size:calc(var(--fs) * .893)} .readout .d{font-size:calc(var(--fs) * .821)} .readout .v{font-size:var(--fs)}
+    .aside{padding:var(--pad)}
+    .lbl{font-size:calc(var(--fs) * .929)}
+    .hero{font-size:clamp(36px, 2.6vw, 56px)}
+    .today{font-size:var(--fs)}
+    .hr{margin:calc(var(--gap) * 1.1) 0}
+    .rows{font-size:var(--fs);gap:calc(var(--gap) * .8)}
+    .row .v small{font-size:var(--fs)}
+    .bar{height:calc(var(--fs) * .286)} .bar i{height:100%}
+    .note{font-size:calc(var(--fs) * .929);padding:calc(var(--pad) * .58) calc(var(--pad) * .67)}
+    .alloc4{padding:calc(var(--pad) * .83) var(--pad);gap:calc(var(--gap) * .7);margin-top:var(--gap)}
+    .alloc4 .t .lbl{font-size:var(--fs) !important} .alloc4 .t .muted{font-size:calc(var(--fs) * .929) !important}
+    .a4{gap:calc(var(--gap) * .8)}
+    .a4 .hd{font-size:var(--fs)}
+    .a4 .tr{height:calc(var(--fs) * .571);border-radius:calc(var(--fs) * .286)} .a4 .tr i{height:100%}
+    .a4 .ft{font-size:calc(var(--fs) * .857)}
+    .sec{padding:calc(var(--pad) * .83) var(--pad)}
+    .sec + .sec, .g2 + .sec, .sec + .g2, .g2 + .g2{margin-top:var(--gap)}
+    .sec h3{font-size:var(--fs);margin-bottom:calc(var(--gap) * .6)}
+    .g2{gap:var(--gap)} .g4{gap:calc(var(--gap) * .6)}
+    .tbl{font-size:calc(var(--fs) * .929)}
+    .tbl th{padding:.46em .62em} .tbl td{padding:.54em .62em}
+    .kv{font-size:calc(var(--fs) * .964)}
+    .amt{font-size:calc(var(--fs) * 1.714)}
+    .pc{padding:calc(var(--fs) * .857) var(--fs);border-radius:calc(var(--fs) * .857)}
+    .pc .k,.pc .n,.kpi .nt{font-size:calc(var(--fs) * .857)}
+    .pc .v{font-size:calc(var(--fs) * 1.286)}
+    .kpi .top{font-size:calc(var(--fs) * .929)}
+    .kpi .val{font-size:calc(var(--fs) * 1.571)} .kpi .val.na{font-size:calc(var(--fs) * 1.143)}
+    .brief li{font-size:var(--fs)}
+    .brief li::before{top:calc(var(--fs) * .714)}
+    .btn-manual{font-size:calc(var(--fs) * .929)} .btn-manual small{font-size:calc(var(--fs) * .786)}
+    .info{width:calc(var(--fs) * 1.143);height:calc(var(--fs) * 1.143);font-size:calc(var(--fs) * .714)}
+    .tip{font-size:calc(var(--fs) * .857);max-width:calc(var(--fs) * 18.6)}
+  }
+  /* R-20c — PC 홈 화면 채움(≥960px): 헤더 / 스플릿(남은 높이 전부, 최소 420px) / 배분 4칸.
+     높이가 모자라면(대략 760px 미만) 스플릿이 420px 에서 멈추고 페이지가 스크롤된다. 내용을 숨기지 않는다. */
+  @media (min-width:960px){
+    body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+    .app{flex:1 0 auto;min-height:0}
+    .nav{height:100vh;height:100dvh;align-self:flex-start}
+    body[data-view="home"] .main{min-height:100vh;min-height:100dvh}
+    body[data-view="home"] #vHome{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+    /* 스플릿 최소 높이는 내용 기준(auto) — 요약 패널이 길어지면 줄지 않고 페이지가 스크롤된다. 차트 카드는 최소 420px */
+    body[data-view="home"] .split{flex:1 1 auto;height:auto}
+    body[data-view="home"] .chart-card{min-height:420px}
+    body[data-view="home"] .alloc4{flex:0 0 auto}
+    /* 머리 줄은 한 줄 — 모자라면 장부 설명 문구(상태 화면 "장부 안내"와 같은 내용)만 말줄임 */
+    .phead{flex-wrap:nowrap}
+    .phead .l{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+    .phead .l > *{flex:0 0 auto}
+    .phead .l > .badge-note{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .phead .r{flex:0 0 auto}
+    /* 요약 패널 = 차트와 같은 높이(같은 그리드 행). 항목은 세로로 고르게, 알림 상자는 아래 고정 */
+    .aside .rows{flex:1 1 auto;justify-content:space-evenly;padding-bottom:calc(var(--gap) * .8)}
+    .aside .note{flex:0 0 auto}
+  }
+  /* 낮은 화면(높이 < 760) — 요약 패널 세로 여백만 줄여 한 화면에 들어가게 한다(넘치면 스크롤 허용) */
+  @media (min-width:960px) and (max-height:759px){
+    .hr{margin:calc(var(--gap) * .6) 0}
+    .aside .rows{padding-bottom:calc(var(--gap) * .5)}
+  }
   @media (min-width:768px) and (max-width:1179px){
-    .main{padding:24px}
     .chart-card{grid-column:span 7} .aside{grid-column:span 5}
-    .hero{font-size:34px}
   }
   @media (min-width:768px) and (max-width:959px){
     .split{height:auto;grid-template-columns:minmax(0,1fr)}
@@ -326,7 +419,7 @@
         <span class="qwarn" id="qWarn" role="status" hidden></span>
       </div>
       <div class="r">
-        <span class="stamp"><span id="stamp">—</span> · <span id="ver">v2-home v2.0.1</span></span>
+        <span class="stamp"><span id="stamp">—</span> · <span id="ver">v2-home v2.0.2</span></span>
         <button class="tbtn" type="button" data-theme-toggle aria-label="밝은 화면으로 전환">
           <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg>
           <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -529,7 +622,7 @@
 "use strict";
 /* 화면의 모든 값은 /v2/api/home(v2 원장 × 표시가, 서버 계산)에서 온다. 클라이언트는 표시·기간 자르기만 한다.
    ok=false 블록은 이유를 그대로 보여 준다(fail-closed) — 추정·보간 금지. 값이 없으면 "—" + 사유. */
-const VERSION = "v2-home v2.0.1";
+const VERSION = "v2-home v2.0.2";
 const API = "/v2/api/home";
 const POLL_MS = 60000;
 /* 데이터 출처 — 로컬 v2 서비스(127.0.0.1:8452)면 API, 그 밖(배포 저장소)이면 Firestore 미러. ?src=api|mirror 로 강제. */
@@ -999,7 +1092,10 @@ function renderChart(){
   const W = box.clientWidth || 800, H = box.clientHeight || 400;
   if(!box.clientWidth) return;                                   // 숨은 화면 — 보일 때 다시 그린다
   svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-  const PAD = {t:14, r:64, b:8, l:4}, iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
+  /* R-20c — 축 글자·오른쪽 여백은 차트 아래 글자 크기를 따른다(폰 12px → 11 · 64 로 이전과 같다) */
+  const footFs = parseFloat(getComputedStyle($("cStart")).fontSize) || 12;
+  const axisFs = Math.round(footFs * 11 / 12 * 10) / 10;
+  const PAD = {t:Math.round(footFs * 14 / 12), r:Math.round(footFs * 16 / 3), b:8, l:4}, iw = W - PAD.l - PAD.r, ih = H - PAD.t - PAD.b;
   const vals = rows.map(r => r.v).concat(bt.checked ? rows.filter(r => r.b !== null).map(r => r.b) : []);
   let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
   const showBudget = budget !== null && budget > lo - (hi-lo)*3;
@@ -1013,7 +1109,7 @@ function renderChart(){
   for(let i=0;i<=2;i++){
     const v = lo + (hi-lo)*(i/2), y = Y(v);
     svg.appendChild(mk("line",{x1:PAD.l,x2:PAD.l+iw,y1:y,y2:y,"stroke-width":1},"stroke:var(--line)"));
-    const t = mk("text",{x:PAD.l+iw+8,y:y+4,"font-size":"11"},"fill:var(--faint)");
+    const t = mk("text",{x:PAD.l+iw+8,y:y+Math.round(axisFs*4/11),"font-size":String(axisFs)},"fill:var(--faint)");
     t.textContent = "$" + Math.round(v).toLocaleString("en-US"); svg.appendChild(t);
   }
   if(showBudget){
@@ -1179,6 +1275,18 @@ function hideTip(){ tipEl.classList.remove("on"); if(tipOwner) tipOwner.setAttri
 document.addEventListener("click", () => { if(tipOwner) hideTip(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape") hideTip(); });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { route(); if(DATA) render(); }, 140); });
+/* R-20c — 차트 카드 크기가 바뀌면(창 크기 외에 레이아웃 변화 포함) 차트만 다시 그린다. 표시 전용, DATA 가 없으면(fail-closed) 그리지 않는다 */
+try{
+  if(window.ResizeObserver){
+    let rf = 0, lastWH = "";
+    new ResizeObserver(ents => {
+      const r = ents[0] && ents[0].contentRect; if(!r) return;
+      const wh = Math.round(r.width) + "x" + Math.round(r.height);
+      if(wh === lastWH) return; lastWH = wh;
+      cancelAnimationFrame(rf); rf = requestAnimationFrame(() => { if(DATA) renderChart(); });
+    }).observe($("chart").parentElement);
+  }
+}catch(e){ /* 구형 브라우저 — 창 resize 로만 다시 그린다 */ }
 
 route(); load(); setInterval(load, POLL_MS);
 </script>

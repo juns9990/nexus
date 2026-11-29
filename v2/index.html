@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vela 2.0 홈 — v2-home v2.0.2</title>
+<title>Vela 2.0 홈 — v2-home v2.0.3</title>
 <script>
 /* 테마 — 첫 진입은 기기 설정(prefers-color-scheme), 사용자가 고르면 localStorage. 저장소 실패해도 렌더는 정상. */
 (function(){
@@ -89,11 +89,8 @@
        background:var(--errBg);color:var(--errText);font-size:13px;line-height:1.7}
   .err.on{display:block}
 
-  /* 환경 배지(R-12) — 실행 모드로 자동 선택 */
-  .virt{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;white-space:nowrap}
-  .virt.staging{color:var(--warn);background:var(--warnBg)}
-  .virt.paper{color:var(--paper);background:var(--paperBg)}
-  .virt.live{color:var(--live);background:var(--liveBg)}
+  /* 환경 표시(R-12 유지 · R-20d 위치·크기 변경) — 서버 mode.env 값 그대로, 메타 줄 맨 앞 작은 회색 글자. 값이 없으면 "환경 —" */
+  .envt{color:var(--faint);font-size:.92em;font-weight:500;letter-spacing:.02em;white-space:nowrap}
   /* 오래된 시세 경고(R-20b) — 표시가 기준 마감이 직전 거래일 마감보다 오래되면만 보인다 */
   .qwarn{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:4px 8px;color:var(--warn);background:var(--warnBg);
          white-space:nowrap}
@@ -114,7 +111,6 @@
   .phead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
   .phead .l{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap}
   .phead h1{margin:0;font-size:22px;font-weight:600}
-  .phead .badge-note{font-size:12px;color:var(--faint)}
   .phead .r{display:flex;align-items:center;gap:16px;min-width:0}
   .stamp{font-size:13px;color:var(--muted)}
   .tbtn{all:unset;cursor:pointer;height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);
@@ -248,14 +244,13 @@
     .muted{font-size:calc(var(--fs) * .857)}
     .banner{font-size:calc(var(--fs) * .929)}
     .err{font-size:calc(var(--fs) * .929);margin-bottom:0}
-    .virt,.qwarn,.chart-gap{font-size:calc(var(--fs) * .857);padding:.33em .67em}
+    .qwarn,.chart-gap{font-size:calc(var(--fs) * .857);padding:.33em .67em}
     .nav{width:var(--navW);flex-basis:var(--navW);padding:calc(var(--gap) * 1) 0;gap:calc(var(--gap) * .4)}
     .nav .logo{font-size:calc(var(--fs) * 1.286)}
     .nav a{width:calc(var(--fs) * 3.143);height:calc(var(--fs) * 3.143);border-radius:calc(var(--fs) * .857)}
     .nav a svg{width:calc(var(--fs) * 1.43);height:calc(var(--fs) * 1.43)}
     .main{padding:var(--padY) var(--padX);gap:var(--gap)}
     .phead h1{font-size:calc(var(--fs) * 1.571)}
-    .phead .badge-note{font-size:calc(var(--fs) * .857)}
     .stamp{font-size:calc(var(--fs) * .929)}
     .tbtn{height:calc(var(--fs) * 2.857);padding:0 calc(var(--fs) * 1);font-size:calc(var(--fs) * .929);border-radius:calc(var(--fs) * .714)}
     .tbtn svg{width:calc(var(--fs) * 1.143);height:calc(var(--fs) * 1.143)}
@@ -312,12 +307,13 @@
     body[data-view="home"] .split{flex:1 1 auto;height:auto}
     body[data-view="home"] .chart-card{min-height:420px}
     body[data-view="home"] .alloc4{flex:0 0 auto}
-    /* 머리 줄은 한 줄 — 모자라면 장부 설명 문구(상태 화면 "장부 안내"와 같은 내용)만 말줄임 */
+    /* 머리 줄은 한 줄 — 왼쪽(제목·시세 경고)은 줄이지 않고, 모자라면 오른쪽 메타 줄 끝만 말줄임(R-20d) */
     .phead{flex-wrap:nowrap}
-    .phead .l{flex:1 1 auto;flex-wrap:nowrap;min-width:0}
+    .phead .l{flex:0 0 auto;flex-wrap:nowrap}
     .phead .l > *{flex:0 0 auto}
-    .phead .l > .badge-note{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .phead .r{flex:0 0 auto}
+    .phead .r{flex:0 1 auto;min-width:0}
+    .phead .r .stamp{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .phead .r .tbtn{flex:0 0 auto}
     /* 요약 패널 = 차트와 같은 높이(같은 그리드 행). 항목은 세로로 고르게, 알림 상자는 아래 고정 */
     .aside .rows{flex:1 1 auto;justify-content:space-evenly;padding-bottom:calc(var(--gap) * .8)}
     .aside .note{flex:0 0 auto}
@@ -365,7 +361,7 @@
     .mhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
     .mhead .stamp{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .mhead .r{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-    .mhead .virt{font-size:11px}
+    .mhead .envt,.mbar .envt{font-size:11px}
     .mbtn{all:unset;cursor:pointer;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
           color:var(--text);background:var(--chip);flex:0 0 auto}
     .mhome .qwarn{align-self:center;white-space:normal;text-align:center;font-size:13px;margin-top:-8px}
@@ -414,12 +410,10 @@
     <header class="phead" id="pcHead">
       <div class="l">
         <h1 id="vTitle">홈</h1>
-        <span class="virt" id="virt" hidden></span>
-        <span class="badge-note" id="badgeNote"></span>
         <span class="qwarn" id="qWarn" role="status" hidden></span>
       </div>
       <div class="r">
-        <span class="stamp"><span id="stamp">—</span> · <span id="ver">v2-home v2.0.2</span></span>
+        <span class="stamp" id="stampLine"><span class="envt" id="envTxt">환경 —</span> · <span id="stamp">—</span> · <span id="ver">v2-home v2.0.3</span></span>
         <button class="tbtn" type="button" data-theme-toggle aria-label="밝은 화면으로 전환">
           <svg class="ic-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg>
           <svg class="ic-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -431,9 +425,8 @@
     <!-- 폰 요약(시안 M-B) -->
     <section class="mhome" id="mHome" aria-label="요약">
       <header class="mhead">
-        <span class="stamp" id="mStamp">—</span>
+        <span class="stamp" id="mStampLine"><span class="envt" id="mEnv">환경 —</span> · <span id="mStamp">—</span></span>
         <div class="r">
-          <span class="virt" id="mEnv" hidden></span>
           <button class="mbtn" type="button" data-theme-toggle aria-label="밝은 화면으로 전환">
             <svg class="ic-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg>
             <svg class="ic-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -472,7 +465,7 @@
     <div class="mbar" id="mBar">
       <a href="#home" aria-label="요약으로 돌아가기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>상세</a>
       <div class="r">
-        <span class="virt" id="mEnv2" hidden></span>
+        <span class="envt" id="mEnv2">환경 —</span>
         <button class="mbtn" type="button" data-theme-toggle aria-label="밝은 화면으로 전환">
           <svg class="ic-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"></path></svg>
           <svg class="ic-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -622,7 +615,7 @@
 "use strict";
 /* 화면의 모든 값은 /v2/api/home(v2 원장 × 표시가, 서버 계산)에서 온다. 클라이언트는 표시·기간 자르기만 한다.
    ok=false 블록은 이유를 그대로 보여 준다(fail-closed) — 추정·보간 금지. 값이 없으면 "—" + 사유. */
-const VERSION = "v2-home v2.0.2";
+const VERSION = "v2-home v2.0.3";
 const API = "/v2/api/home";
 const POLL_MS = 60000;
 /* 데이터 출처 — 로컬 v2 서비스(127.0.0.1:8452)면 API, 그 밖(배포 저장소)이면 Firestore 미러. ?src=api|mirror 로 강제. */
@@ -747,7 +740,7 @@ function mirrorStale(d, nowMs){
 const VALUE_IDS = ["total","mTotal","hTwr","hMdd","hBudget","hWeight","hBand","mWeight","mTarget","mNext","mBudget","mTM","mSys",
                    "sStrategy","sPersonal","sWeight","sBand","sCash","pReal","pUnreal","pFee","kTwr","kMdd","kBudget","kBench",
                    "kTwrNote","kMddNote","kBudgetNote","kBenchNote","dBand","dMode","dBadge","dKill","dBrake","dLast","dQuote",
-                   "dNext","dEod","dMarks","dGen","fRebal","fNext","cStart","cEnd","a4Note"];
+                   "dNext","dEod","dMarks","dGen","fRebal","fNext","cStart","cEnd","cLegend","a4Note"];
 function failClosed(msg){
   DATA = null;
   $("err").classList.add("on");
@@ -761,9 +754,8 @@ function failClosed(msg){
   $("brief").innerHTML = '<li class="pending">' + esc(msg) + "</li>";
   $("stamp").textContent = "기준 시각 없음"; $("mStamp").textContent = "기준 시각 없음";
   $("stamp").title = ""; $("mStamp").title = "";
-  ["virt","mEnv","mEnv2"].forEach(id => { const e = $(id); e.hidden = true; e.textContent = ""; e.title = ""; e.className = "virt"; });
+  renderEnv({});                                        // 환경 — (닫힌 상태에서는 서버 값 없음)
   ["qWarn","mQWarn","cGap"].forEach(id => { const e = $(id); e.hidden = true; e.textContent = ""; e.title = ""; });
-  $("badgeNote").textContent = "";
   ["hBudgetBar","hWeightBar","hBandBar"].forEach(id => { $(id).style.width = "0"; });
   $("hTgtBar").style.opacity = "0";
   delete $("mWeight").dataset.w;
@@ -777,26 +769,43 @@ function failClosed(msg){
   $("chartEmpty").hidden = false; $("chartEmpty").textContent = msg;
 }
 
+/* R-20d — 요청마다 번호를 올리고, 가장 최근 번호의 응답만 화면에 반영한다(늦게 온 이전 응답은 성공·실패 모두 폐기).
+   API 경로는 새 요청이 시작될 때 진행 중인 이전 요청을 abort 한다. 미러(getDoc)는 취소할 수 없어 번호 비교로만 막는다. */
+let LOAD_SEQ = 0, LOAD_AC = null;
 async function load(){
+  const my = ++LOAD_SEQ;
+  const latest = () => my === LOAD_SEQ;
+  if(LOAD_AC){ try{ LOAD_AC.abort(); }catch(e){ /* 무시 */ } LOAD_AC = null; }
+  const ac = (SRC === "api" && typeof AbortController === "function") ? new AbortController() : null;
+  LOAD_AC = ac;
   try{
     let d;
     if(SRC === "api"){
-      const res = await fetch(API, {cache:"no-store"});
+      const res = await fetch(API, ac ? {cache:"no-store", signal:ac.signal} : {cache:"no-store"});
+      if(!latest()) return;
       if(!res.ok) throw new Error("API HTTP " + res.status);
       d = await res.json();
     }else{
       d = await readMirror();
+    }
+    if(!latest()) return;                                // 더 새 요청이 있다 — 이 응답은 버린다
+    if(!d || typeof d !== "object" || Array.isArray(d)){ failClosed("응답 형식 오류"); return; }
+    if(SRC !== "api"){
       const st = mirrorStale(d, Date.now());
       if(st){ failClosed("미러 stale — 기준 " + etLabel((d.mirror||{}).pushed_at_utc) + " UTC · " + st); return; }
     }
-    if(!d || typeof d !== "object"){ failClosed("응답 형식 오류"); return; }
     /* 서버 계산 실패(ok=false) — 함께 온 블록이 있어도 숫자는 쓰지 않는다(R-20b) */
     if(d.ok === false){ failClosed("계산 실패 — " + (d.reason || "사유 미상")); return; }
+    /* R-20d — 정상은 불리언 true 만. 누락·문자열 "true" 등은 형식 오류로 닫는다 */
+    if(d.ok !== true){ failClosed("응답 형식 오류 — ok 가 불리언 true 가 아님(" + (d.ok === undefined ? "누락" : typeof d.ok) + ")"); return; }
     DATA = d;
     $("err").classList.remove("on");
     render();
   }catch(e){
+    if(!latest()) return;                                // 취소된(abort) 이전 요청·늦은 실패 — 화면을 건드리지 않는다
     failClosed((SRC === "api" ? "v2 API" : "미러 vela2/home") + " 를 읽지 못했습니다 — " + (e.message || e));
+  }finally{
+    if(LOAD_AC === ac) LOAD_AC = null;
   }
 }
 
@@ -816,15 +825,14 @@ function renderBanner(d){
   else{ b.className = "banner"; b.textContent = ""; }
 }
 
-/* 환경 배지(R-12) — 현재 실행 모드로 자동 선택. 서버 env_label 우선, 없으면 모드로 대응(옛 스냅샷). 모르는 모드는 숨김. */
+/* 환경 표시(R-12 유지, R-20d 위치·크기만 변경) — 서버 mode.env 값을 그대로 쓴다(화면에서 만들지 않음). 값이 없으면 "환경 —".
+   ENV_BADGE 는 상태 화면 "실행 모드" 의 옛 스냅샷 대응에만 쓴다. */
 const ENV_BADGE = { shadow: ["시험 장부 · STAGING","staging"], paper: ["모의계좌 · PAPER","paper"], live: ["실거래 · LIVE","live"] };
 function renderEnv(m){
-  const fb = ENV_BADGE[m.mode] || null;
-  const label = m.env_label || (fb && fb[0]), tone = m.env_tone || (fb && fb[1]);
-  [["virt", label], ["mEnv", m.env || label], ["mEnv2", m.env || label]].forEach(x => {
-    const e = $(x[0]);
-    if(!label || !tone){ e.hidden = true; e.textContent = ""; e.className = "virt"; return; }
-    e.textContent = x[1]; e.title = label; e.className = "virt " + tone; e.hidden = false;
+  const v = (typeof m.env === "string" && m.env.trim()) ? m.env.trim() : null;
+  ["envTxt","mEnv","mEnv2"].forEach(id => {
+    const e = $(id);
+    e.textContent = v || "환경 —"; e.title = v ? (m.env_label || v) : "서버 환경 값 없음";
   });
 }
 
@@ -840,8 +848,7 @@ function stampText(d, short){
 
 function renderHeader(d){
   const m = d.mode || {};
-  renderEnv(m);
-  $("badgeNote").textContent = m.badge || "";
+  renderEnv(m);                                         // 장부 설명 문구(m.badge)는 상태 화면 "장부 안내"에만 둔다(R-20d)
   $("stamp").textContent = stampText(d, false);
   $("stamp").title = "계산 " + (kst(d.generated_at) || "—") + " KST" + (SRC === "mirror" && d.mirror ? " · 미러 " + (kst(d.mirror.pushed_at_utc) || "—") + " KST" : "");
   $("mStamp").textContent = stampText(d, true);
@@ -1061,7 +1068,9 @@ function sliceByPeriod(rows, p){
 }
 
 function renderChart(){
-  const ch = (DATA && DATA.chart) || {};
+  /* R-20d — 닫힌 상태(fail-closed, DATA 없음)에서는 아무것도 바꾸지 않는다. 기간 버튼·창 크기 변경이 오류 사유를 덮지 않게 */
+  if(!DATA) return;
+  const ch = DATA.chart || {};
   POINTS = (ch.points || []).map(r => ({at:r.at, label:(r.et_date || String(r.at).slice(0,10)), v:num(r.account_nav), b:num(r.bench)}));
   const rows = sliceByPeriod(POINTS, period);
   const svg = $("chart"), box = svg.parentElement, empty = $("chartEmpty");
